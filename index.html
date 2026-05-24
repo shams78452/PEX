@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAA - طلب التقديم الذكي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+
+<script type="module">
+  import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+  const genAI = new GoogleGenerativeAI("AIzaSyBKsrliANUN6vAuYM7uhUOzX8oUODOXsw8");  // 
+
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+</script>
+
+
+
+        :root {
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: #ffffff;
+            --primary: #5b47f3;
+            --primary-dark: #4a3bd9;
+            --accent: #8b7cf6;
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --success-border: #6ee7b7;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+            --danger-border: #fca5a5;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --input-bg: #f9fafb;
+        }
+
+        /* التصفير الأساسي */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* الكرت الرئيسي */
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 600px;
+            border-radius: 24px;
+            padding: 40px 35px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* الرأس والشعار */
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            background: var(--bg-gradient);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        h1 {
+            color: var(--text-dark);
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-top: 8px;
+        }
+
+        /* عناصر الإدخال */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            font-size: 15px;
+            font-family: 'Cairo', sans-serif;
+            background: var(--input-bg);
+            transition: all 0.25s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(139, 124, 246, 0.15);
+            transform: translateY(-1px);
+        }
+
+        /* الأزرار */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--bg-gradient);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        /* صندوق النتيجة */
+        .result-box {
+            margin-top: 28px;
+            padding: 22px;
+            border-radius: 16px;
+            display: none;
+            text-align: center;
+            animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-box.success {
+            background: var(--success-bg);
+            border: 2px solid var(--success-border);
+            color: var(--success);
+        }
+
+        .result-box.fail {
+            background: var(--danger-bg);
+            border: 2px solid var(--danger-border);
+            color: var(--danger);
+        }
+
+        .score {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        /* التجاوب مع الشاشات الصغيرة */
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h2>كلية الامارات للعلوم و التكنولوجيا</h2>
+            <div class="logo">🎓</div>
+            <h1>طلب التقديم الجامعي</h1>
+            <p class="subtitle">تحقق من أهليتك فوراً وسيتم حفظ طلبك تلقائياً</p>
+        </div>
+
+        <form id="admissionForm">
+            <div class="form-group">
+                <label for="name">الاسم الكامل</label>
+                <input type="text" id="name" placeholder="أدخل اسمك الثلاثي" required>
+            </div>
+
+            <div class="form-group">
+                <label for="gpa">المعدل التراكمي %</label>
+                <input type="number" id="gpa" step="0.01" min="0" max="100" placeholder="85.50" required>
+            </div>
+
+            <div class="form-group">
+                <label for="qiyas">درجة القدرات</label>
+                <input type="number" id="qiyas" min="0" max="100" placeholder="72" required>
+            </div>
+
+            <div class="form-group">
+                <label for="major">التخصص المطلوب</label>
+                <select id="major" required>
+                    <option value="">اختر التخصص</option>
+                    <option value="هندسة حاسب">هندسة حاسب - الحد الأدنى 85%</option>
+                    <option value="إدارة أعمال">إدارة أعمال - الحد الأدنى 75%</option>
+                    <option value="طب">طب - الحد الأدنى 95%</option>
+                    <option value="قانون">قانون - الحد الأدنى 80%</option>
+
+        
+        <option value="هندسة حاسب">هندسة حاسب - الحد الأدنى 85%</option>
+        <option value="إدارة أعمال">إدارة أعمال - الحد الأدنى 75%</option>
+        <option value="طب">طب - الحد الأدنى 95%</option>
+        <option value="قانون">قانون - الحد الأدنى 80%</option>
+
+        <option value="هندسة برمجيات">هندسة برمجيات - الحد الأدنى 83%</option>
+        <option value="تقنية المعلومات">تقنية المعلومات - الحد الأدنى 78%</option>
+        <option value="الذكاء الاصطناعي">الذكاء الاصطناعي - الحد الأدنى 85%</option>
+        <option value="الصيدلة">الصيدلة - الحد الأدنى 90%</option>
+        <option value="مختبرات طبية">مختبرات طبية - الحد الأدنى 80%</option>
+        <option value="تمريض">تمريض - الحد الأدنى 75%</option>
+        <option value="المحاسبة">المحاسبة - الحد الأدنى 70%</option>
+        <option value="التسليم الرقمي">تسويق رقمي - الحد الأدنى 72%</option>
+        <option value="الهندسة المدنية">الهندسة المدنية - الحد الأدنى 80%</option>
+        <option value="الإعلام">العلاقات العامة والإعلام - الحد الأدنى 70%</option>
+        
+
+                </select>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn-primary">
+                    <span>✨تقديم</span>
+                    <span>فحص الأهلية</span>
+                </button>
+                <button type="reset" class="btn-secondary" id="resetBtn">
+                    <span>🔄</span>
+                    <span>إعادة تعيين</span>
+                </button>
+            </div>
+        </form>
+
+        <div id="result" class="result-box"></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+        // إعدادات الاتصال برابط قاعدة البيانات المرسل منك
+        const firebaseConfig = {
+            databaseURL: "https://smart-3d7a9-default-rtdb.firebaseio.com/"
+        };
+
+        // تهيئة Firebase لقاعدة البيانات التزامنية
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // مراقبة إرسال البيانات من الفورم
+        document.getElementById('admissionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // جلب المدخلات
+            const name = document.getElementById('name').value;
+            const gpa = parseFloat(document.getElementById('gpa').value);
+            const qiyas = parseFloat(document.getElementById('qiyas').value);
+            const major = document.getElementById('major').value;
+
+            // الحسابات الرياضية للموزونة
+            const weightedScore = (gpa * 0.2) + (qiyas * 4.);
+
+            // الحدود الدنيا للقبول
+            const requirements = {
+                "هندسة حاسب": 85,
+                "إدارة أعمال": 75,
+                "طب": 95,
+                "قانون": 80
+            };
+
+            const requiredScore = requirements[major];
+            const resultBox = document.getElementById('result');
+            const isQualified = weightedScore >= requiredScore;
+            const status = isQualified ? "مؤهل" : "غير مؤهل";
+
+            // عرض النتيجة للمستخدم في الصفحة
+            if (isQualified) {
+                resultBox.className = 'result-box success';
+                resultBox.innerHTML = `
+                    <div>✅ مبروك ${name}!</div>
+                    <div>أنت مؤهل للقبول في تخصص ${major}</div>
+                    <div class="score">${weightedScore.toFixed(2)}%</div>
+                    <div>النسبة المطلوبة: ${requiredScore}%</div>
+                `;
+            } else {
+                resultBox.className = 'result-box fail';
+                resultBox.innerHTML = `
+                    <div>❌ عذراً ${name}</div>
+                    <div>غير مؤهل حالياً لتخصص ${major}</div>
+                    <div class="score">${weightedScore.toFixed(2)}%</div>
+                    <div>النسبة المطلوبة: ${requiredScore}%</div>
+                    <div style="margin-top:10px; font-size:14px;">يمكنك تجربة تخصص آخر أو تحسين درجاتك</div>
+                `;
+            }
+
+            // إظهار الصندوق والانتقال إليه بسلاسة
+            resultBox.style.display = 'block';
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // إرسال البيانات وحفظها تلقائياً داخل مسار 'applications' في Firebase
+            const applicationsRef = ref(db, 'applications');
+            push(applicationsRef, {
+                name: name,
+                gpa: gpa,
+                qiyas: qiyas,
+                major: major,
+                weightedScore: parseFloat(weightedScore.toFixed(2)),
+                status: status,
+                timestamp: new Date().toISOString()
+            })
+            .then(() => {
+                console.log("تم حفظ بيانات الطلب في Firebase بنجاح!");
+            })
+            .catch((error) => {
+                console.error("حدث خطأ أثناء الرفع إلى قاعدة البيانات:", error);
+            });
+        });
+
+        // تصفية النتيجة عند الضغط على زر إعادة التعيين
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            const resultBox = document.getElementById('result');
+            resultBox.style.display = 'none';
+            resultBox.innerHTML = '';
+        });
+    </script>
+</body>
+</html>
